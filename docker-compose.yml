@@ -1,0 +1,38 @@
+version: "3.8"
+
+services:
+  kita_bisa:
+    build: ./Kita_Bisa
+    container_name: kita_bisa
+    ports:
+      - "3000:3000"
+    networks:
+      - app_net
+    environment:
+      DATABASE_URL: "postgresql://neondb_owner:npg_aoEldns6zN3g@ep-round-bar-ao3p53mt-pooler.c-2.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+
+  user_service:
+    build: ./User_Service
+    container_name: user_service
+    ports:
+      - "4081:3000"
+    environment:
+      DATABASE_URL: "postgresql://neondb_owner:npg_aoEldns6zN3g@ep-round-bar-ao3p53mt-pooler.c-2.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+    networks:
+      - app_net
+
+  gateway:
+    image: nginx:stable-alpine
+    container_name: api_gateway
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - kita_bisa
+      - user_service
+    networks:
+      - app_net
+
+networks:
+  app_net:
